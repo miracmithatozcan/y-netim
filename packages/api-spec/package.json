@@ -1,0 +1,14 @@
+{
+  "name": "@workspace/api-spec",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "codegen": "pnpm run codegen:client && pnpm run codegen:zod",
+    "codegen:client": "orval --input ./openapi.yaml --output ../api-client-react/src/generated.ts --client react-query",
+    "codegen:zod": "orval --input ./openapi.yaml --output ../api-zod/src/generated.ts --client zod"
+  },
+  "devDependencies": {
+    "orval": "^7.8.0",
+    "typescript": "^5.9.0"
+  }
+}

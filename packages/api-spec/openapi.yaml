@@ -1,0 +1,1289 @@
+openapi: 3.1.0
+info:
+  title: NEXUS API
+  description: Kulüp & Etkinlik Yönetim Platformu API
+  version: 1.0.0
+servers:
+  - url: /api
+    description: API Server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Auth
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - email
+        - name
+        - createdAt
+        - updatedAt
+
+    RegisterInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        name:
+          type: string
+      required:
+        - email
+        - password
+        - name
+
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required:
+        - user
+        - token
+
+    # Company
+    Company:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        contactPerson:
+          type: string
+          nullable: true
+        industry:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, sent, failed, unsubscribed]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - name
+        - email
+        - status
+        - createdAt
+        - updatedAt
+
+    CompanyInput:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        contactPerson:
+          type: string
+        industry:
+          type: string
+        notes:
+          type: string
+        status:
+          type: string
+          enum: [pending, sent, failed, unsubscribed]
+      required:
+        - name
+        - email
+
+    CompanyImportInput:
+      type: object
+      properties:
+        companies:
+          type: array
+          items:
+            $ref: "#/components/schemas/CompanyInput"
+      required:
+        - companies
+
+    # Participant
+    Participant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          nullable: true
+        ticketType:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [registered, confirmed, checked_in, cancelled]
+        checkedInAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - name
+        - email
+        - ticketType
+        - status
+        - createdAt
+        - updatedAt
+
+    ParticipantInput:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        ticketType:
+          type: string
+        notes:
+          type: string
+        status:
+          type: string
+          enum: [registered, confirmed, checked_in, cancelled]
+      required:
+        - name
+        - email
+        - ticketType
+
+    # Finance
+    FinanceEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [income, expense]
+        category:
+          type: string
+        amount:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - type
+        - category
+        - amount
+        - description
+        - date
+        - createdAt
+        - updatedAt
+
+    FinanceInput:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [income, expense]
+        category:
+          type: string
+        amount:
+          type: number
+        description:
+          type: string
+        date:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        notes:
+          type: string
+      required:
+        - type
+        - category
+        - amount
+        - description
+        - date
+
+    FinanceSummary:
+      type: object
+      properties:
+        totalIncome:
+          type: string
+        totalExpense:
+          type: string
+        netBalance:
+          type: string
+      required:
+        - totalIncome
+        - totalExpense
+        - netBalance
+
+    # Template
+    Template:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        subject:
+          type: string
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - name
+        - subject
+        - body
+        - createdAt
+        - updatedAt
+
+    TemplateInput:
+      type: object
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        body:
+          type: string
+      required:
+        - name
+        - subject
+        - body
+
+    # Campaign
+    Campaign:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        templateId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+          enum: [draft, sending, completed, paused]
+        totalRecipients:
+          type: integer
+        sentCount:
+          type: integer
+        failedCount:
+          type: integer
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - templateId
+        - name
+        - status
+        - totalRecipients
+        - sentCount
+        - failedCount
+        - createdAt
+        - updatedAt
+
+    CampaignInput:
+      type: object
+      properties:
+        name:
+          type: string
+        templateId:
+          type: string
+          format: uuid
+      required:
+        - name
+        - templateId
+
+    CampaignSendInput:
+      type: object
+      properties:
+        companyIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+        - companyIds
+
+    CampaignRecipient:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        campaignId:
+          type: string
+          format: uuid
+        companyId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [pending, success, failed]
+        errorMessage:
+          type: string
+          nullable: true
+        sentAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        company:
+          $ref: "#/components/schemas/Company"
+      required:
+        - id
+        - campaignId
+        - companyId
+        - status
+        - createdAt
+
+    # Dashboard
+    DashboardStats:
+      type: object
+      properties:
+        totalCompanies:
+          type: integer
+        companiesByStatus:
+          type: object
+          properties:
+            pending:
+              type: integer
+            sent:
+              type: integer
+            failed:
+              type: integer
+            unsubscribed:
+              type: integer
+        totalParticipants:
+          type: integer
+        participantsByStatus:
+          type: object
+          properties:
+            registered:
+              type: integer
+            confirmed:
+              type: integer
+            checkedIn:
+              type: integer
+            cancelled:
+              type: integer
+        financeSummary:
+          $ref: "#/components/schemas/FinanceSummary"
+        totalCampaigns:
+          type: integer
+        activeCampaigns:
+          type: integer
+      required:
+        - totalCompanies
+        - companiesByStatus
+        - totalParticipants
+        - participantsByStatus
+        - financeSummary
+        - totalCampaigns
+        - activeCampaigns
+
+paths:
+  # Auth
+  /auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid input or user already exists
+
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/me:
+    get:
+      tags:
+        - Auth
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+
+  # Dashboard
+  /dashboard:
+    get:
+      tags:
+        - Dashboard
+      summary: Get dashboard statistics
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  # Companies
+  /companies:
+    get:
+      tags:
+        - Companies
+      summary: List all companies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, sent, failed, unsubscribed]
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: industry
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of companies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Company"
+    post:
+      tags:
+        - Companies
+      summary: Create a new company
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyInput"
+      responses:
+        "201":
+          description: Company created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+
+  /companies/import:
+    post:
+      tags:
+        - Companies
+      summary: Import multiple companies from CSV
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyImportInput"
+      responses:
+        "201":
+          description: Companies imported
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Company"
+
+  /companies/{id}:
+    get:
+      tags:
+        - Companies
+      summary: Get a company by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Company details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+        "404":
+          description: Company not found
+    patch:
+      tags:
+        - Companies
+      summary: Update a company
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyInput"
+      responses:
+        "200":
+          description: Company updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+        "404":
+          description: Company not found
+    delete:
+      tags:
+        - Companies
+      summary: Delete a company
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Company deleted
+        "404":
+          description: Company not found
+
+  /companies/stats:
+    get:
+      tags:
+        - Companies
+      summary: Get company statistics by status
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Company statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pending:
+                    type: integer
+                  sent:
+                    type: integer
+                  failed:
+                    type: integer
+                  unsubscribed:
+                    type: integer
+
+  # Participants
+  /participants:
+    get:
+      tags:
+        - Participants
+      summary: List all participants
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [registered, confirmed, checked_in, cancelled]
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: ticketType
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of participants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Participant"
+    post:
+      tags:
+        - Participants
+      summary: Create a new participant
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParticipantInput"
+      responses:
+        "201":
+          description: Participant created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+
+  /participants/stats:
+    get:
+      tags:
+        - Participants
+      summary: Get participant statistics by status
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Participant statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  registered:
+                    type: integer
+                  confirmed:
+                    type: integer
+                  checkedIn:
+                    type: integer
+                  cancelled:
+                    type: integer
+
+  /participants/{id}:
+    get:
+      tags:
+        - Participants
+      summary: Get a participant by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Participant details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+        "404":
+          description: Participant not found
+    patch:
+      tags:
+        - Participants
+      summary: Update a participant
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParticipantInput"
+      responses:
+        "200":
+          description: Participant updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+        "404":
+          description: Participant not found
+    delete:
+      tags:
+        - Participants
+      summary: Delete a participant
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Participant deleted
+        "404":
+          description: Participant not found
+
+  /participants/{id}/checkin:
+    post:
+      tags:
+        - Participants
+      summary: Check-in a participant
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Participant checked in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+        "404":
+          description: Participant not found
+
+  # Finance
+  /finance:
+    get:
+      tags:
+        - Finance
+      summary: List all finance entries
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [income, expense]
+        - name: category
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of finance entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FinanceEntry"
+    post:
+      tags:
+        - Finance
+      summary: Create a new finance entry
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinanceInput"
+      responses:
+        "201":
+          description: Finance entry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinanceEntry"
+
+  /finance/summary:
+    get:
+      tags:
+        - Finance
+      summary: Get finance summary
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Finance summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinanceSummary"
+
+  /finance/{id}:
+    get:
+      tags:
+        - Finance
+      summary: Get a finance entry by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Finance entry details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinanceEntry"
+        "404":
+          description: Finance entry not found
+    patch:
+      tags:
+        - Finance
+      summary: Update a finance entry
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinanceInput"
+      responses:
+        "200":
+          description: Finance entry updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinanceEntry"
+        "404":
+          description: Finance entry not found
+    delete:
+      tags:
+        - Finance
+      summary: Delete a finance entry
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Finance entry deleted
+        "404":
+          description: Finance entry not found
+
+  # Templates
+  /templates:
+    get:
+      tags:
+        - Templates
+      summary: List all templates
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Template"
+    post:
+      tags:
+        - Templates
+      summary: Create a new template
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TemplateInput"
+      responses:
+        "201":
+          description: Template created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+
+  /templates/{id}:
+    get:
+      tags:
+        - Templates
+      summary: Get a template by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Template details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+        "404":
+          description: Template not found
+    patch:
+      tags:
+        - Templates
+      summary: Update a template
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TemplateInput"
+      responses:
+        "200":
+          description: Template updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+        "404":
+          description: Template not found
+    delete:
+      tags:
+        - Templates
+      summary: Delete a template
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Template deleted
+        "404":
+          description: Template not found
+
+  # Campaigns
+  /campaigns:
+    get:
+      tags:
+        - Campaigns
+      summary: List all campaigns
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of campaigns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Campaign"
+    post:
+      tags:
+        - Campaigns
+      summary: Create a new campaign
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CampaignInput"
+      responses:
+        "201":
+          description: Campaign created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campaign"
+
+  /campaigns/{id}:
+    get:
+      tags:
+        - Campaigns
+      summary: Get a campaign by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Campaign details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campaign"
+        "404":
+          description: Campaign not found
+    delete:
+      tags:
+        - Campaigns
+      summary: Delete a campaign
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Campaign deleted
+        "404":
+          description: Campaign not found
+
+  /campaigns/{id}/send:
+    post:
+      tags:
+        - Campaigns
+      summary: Start sending campaign emails
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CampaignSendInput"
+      responses:
+        "200":
+          description: Campaign sending started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campaign"
+        "404":
+          description: Campaign not found
+
+  /campaigns/{id}/logs:
+    get:
+      tags:
+        - Campaigns
+      summary: Get campaign send logs
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, success, failed]
+      responses:
+        "200":
+          description: Campaign send logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CampaignRecipient"
